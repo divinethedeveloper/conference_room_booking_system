@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meeting Room Booking System</title>
+    
+    <!-- Inter font for a modern, clean look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS for a modern, utility-first design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        /* Custom CSS variables for a consistent color scheme */
+        :root {
+            --primary-green: #449474;
+            --accent-gold: #FFD700;
+            --light-grey: #f4f4f4;
+            --dark-grey: #333;
+            --dark-grey: #0a0911b1;
+  }
+
+        /* Basic body styling with the chosen font */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: white;
+            color: var(--dark-grey);
+            scroll-behavior: smooth;
+            cursor: default;
+        }
+
+        button, a[href] {
+            cursor: pointer;
+        }
+
+        /* Utility classes for consistency and reusability */
+        .text-primary-green { color: var(--primary-green); }
+        .bg-primary-green { background-color: var(--primary-green); }
+        .border-primary-green { border-color: var(--primary-green); }
+        .focus-ring-primary-green:focus {
+            --tw-ring-color: var(--primary-green);
+        }
+        
+        /* Smooth scroll behavior for navigation links */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Custom animation for fade-in elements */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px) scale(0.95) rotate(-2deg); }
+            to { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+        }
+        .animate-fadeIn {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        /* Extravagant hover animations */
+        .hover-extravagant {
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        .hover-extravagant:hover {
+            transform: scale(1.05) rotate(5deg);
+            box-shadow: 0 10px 30px rgba(68, 148, 116, 0.3);
+        }
+
+        /* Chatbot slide-in animation */
+        #chatbot-panel {
+            right: -320px;
+            transition: right 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 0.4s ease, opacity 0.4s ease;
+            opacity: 0;
+            transform: scale(0.95);
+        }
+        #chatbot-panel.active {
+            right: 0;
+            opacity: 1;
+            transform: scale(1) rotate(0deg);
+        }
+
+        /* Modern chat message styling */
+        .chat-message {
+            transition: all 0.3s ease;
+        }
+        .chat-message:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Floating menu animations */
+        #floating-menu .child-btn {
+            opacity: 0;
+            transform: scale(0.5) rotate(-180deg);
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        #floating-menu:hover .child-btn {
+            opacity: 1;
+            transform: scale(1) rotate(0deg);
+        }
+        #chat-btn {
+            bottom: calc(100% + 16px);
+            right: 0;
+        }
+        #book-btn {
+            right: calc(100% + 16px);
+            bottom: 0;
+        }
+
+        /* Modal animation */
+        #booking-modal {
+            transition: all 0.5s ease;
+            opacity: 0;
+            transform: scale(0.8) rotate(-5deg);
+        }
+        #booking-modal.active {
+            opacity: 1;
+            transform: scale(1) rotate(0deg);
+        }
+
+        /* Overdone hover for room cards */
+        .room-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .room-card:hover {
+            transform: scale(1.05) rotate(2deg) translateY(-10px);
+            box-shadow: 0 20px 40px rgba(68, 148, 116, 0.4);
+            border-color: var(--accent-gold);
+        }
+
+        /* Button active animation */
+        button:active {
+            transform: scale(0.95) rotate(-3deg);
+        }
+    </style>
+</head>
+<body class="bg-white">
+
+    <!-- SweetAlert2 CDN for modern, clean popups -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Header Section -->
+    <header class="sticky top-0 z-50 bg-white shadow-sm border-b border-gray-100 py-4 px-6 md:px-16 flex items-center justify-between">
+        <!-- Ministry of Finance Logo/Text -->
+        <div class="flex items-center space-x-2">
+            <span class="font-bold text-lg text-primary-green">MoF</span>
+            <span class="text-sm font-medium text-gray-700 hidden sm:block">Ministry of Finance</span>
+        </div>
+        <!-- System Title -->
+        <h1 class="text-xl md:text-2xl font-bold text-primary-green text-center flex-grow">Meeting Room Booking System</h1>
+        <!-- Ghana Flag Accent (using inline SVG for simplicity) -->
+        <div class="w-12 h-8 md:w-16 md:h-10 opacity-80">
+            <!-- <svg viewBox="0 0 100 67" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                <rect width="100" height="67" fill="#006A33"/>
+                <rect width="100" height="44.66" fill="#FCD116"/>
+                <rect width="100" height="22.33" fill="#CE1126"/>
+                <polygon points="50,22 40,40 25,40 37,50 30,67 50,55 70,67 63,50 75,40 60,40" fill="#000"/>
+            </svg> -->
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 md:px-8 py-10">
+
+        <!-- Welcome Section -->
+        <section id="welcome" class="text-center py-24 px-4 md:px-0">
+            <h2 class="text-4xl md:text-5xl font-extrabold text-gray-800 leading-tight mb-8 animate-fadeIn">WELCOME &mdash; HOW MAY I HELP?</h2>
+            <div class="flex flex-col md:flex-row items-center justify-center space-y-6 md:space-y-0 md:space-x-8">
+                <button id="check-rooms-btn" class="bg-white text-primary-green border-2 border-primary-green font-semibold py-4 px-8 rounded-full shadow-lg transition-all duration-300 hover:bg-primary-green hover:text-white hover:shadow-2xl hover-extravagant text-base md:text-lg">
+                    Check Available Meeting Rooms
+                </button>
+                <button id="assist-book-btn" class="bg-primary-green text-white border-2 border-primary-green font-semibold py-4 px-8 rounded-full shadow-lg transition-all duration-300 hover:opacity-90 hover:shadow-2xl hover-extravagant text-base md:text-lg">
+                    Assist to Book a Meeting
+                </button>
+            </div>
+        </section>
+
+        <!-- Available Rooms Section -->
+        <section id="rooms" class="py-20">
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-12 text-center animate-fadeIn">Available Meeting Rooms</h2>
+            <div id="rooms-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-12 px-4 md:px-0">
+                <!-- Room cards will be dynamically inserted here by JavaScript -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Booking Modal Popup -->
+    <div id="booking-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white p-6 md:p-12 rounded-2xl shadow-2xl max-w-2xl w-full relative transform transition-all duration-500">
+            <button class="close-modal absolute top-4 right-4 text-gray-500 hover:text-gray-700 transition-all duration-300 hover:rotate-90">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+            <h2 class="text-3xl font-bold text-gray-800 mb-8 text-center">Book a Meeting</h2>
+            <form id="booking-request-form" class="space-y-6" method="POST" action="book.php">
+                <!-- Form fields -->
+                <div>
+                    <label for="full-name" class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                    <input type="text" id="full-name" name="fullName" required class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-primary-green focus-ring-primary-green transition-all duration-300 hover:border-primary-green">
+                </div>
+                <div>
+                    <label for="division" class="block text-sm font-medium text-gray-700 mb-1">Division</label>
+                    <select id="division" name="division" required class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-primary-green focus-ring-primary-green transition-all duration-300 hover:border-primary-green">
+                        <option value="" disabled selected>Select division</option>
+                        <option value="PDM0">PDM0</option>
+                        <option value="PCMED">PCMED</option>
+                        <option value="FSD">FSD</option>
+                        <option value="ERMD">ERMD</option>
+                        <option value="Compliance Division">Compliance Division</option>
+                        <option value="RD">RD</option>
+                        <option value="RPD">RPD</option>
+                        <option value="PIAD">PIAD</option>
+                        <option value="BD">BD</option>
+                        <option value="RSD">RSD</option>
+                        <option value="others">Others</option>
+
+
+                    </select>
+                </div>
+                <div>
+                    <label for="meeting-title" class="block text-sm font-medium text-gray-700 mb-1">Title of Meeting</label>
+                    <input type="text" id="meeting-title" name="meetingTitle" required class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-primary-green focus-ring-primary-green transition-all duration-300 hover:border-primary-green">
+                </div>
+                <div>
+                    <label for="attendees" class="block text-sm font-medium text-gray-700 mb-1">Number of Attendees</label>
+                    <select id="attendees" name="attendeesRange" required class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-primary-green focus-ring-primary-green transition-all duration-300 hover:border-primary-green">
+                        <option value="" disabled selected>Select range</option>
+                        <option value="1-5">1 - 5</option>
+                        <option value="6-20">6 - 20</option>
+                        <option value="21-40">21 - 40</option>
+                        <option value=">40">Above 40</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="meeting-room" class="block text-sm font-medium text-gray-700 mb-1">Meeting Room</label>
+                    <select id="meeting-room" name="meetingRoom" required class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-primary-green focus-ring-primary-green transition-all duration-300 hover:border-primary-green">
+                        <!-- Options will be dynamically populated -->
+                    </select>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="date" class="block text-sm font-medium text-gray-700 mb-1">Date</label>
+                        <input type="date" id="date" name="date" required class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-primary-green focus-ring-primary-green transition-all duration-300 hover:border-primary-green">
+                    </div>
+                    <div>
+                        <label for="time" class="block text-sm font-medium text-gray-700 mb-1">Time</label>
+                        <input type="time" id="time" name="time" required class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-primary-green focus-ring-primary-green transition-all duration-300 hover:border-primary-green">
+                    </div>
+                </div>
+                <div>
+                    <label for="purpose" class="block text-sm font-medium text-gray-700 mb-1">Purpose of Meeting</label>
+                    <textarea id="purpose" name="purpose" rows="4" required class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-primary-green focus-ring-primary-green transition-all duration-300 hover:border-primary-green"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-primary-green text-white font-semibold py-4 px-6 rounded-full shadow-lg transition-all duration-300 hover:opacity-90 hover:shadow-2xl hover:scale-105 active:scale-95 active:rotate-3">
+                    Submit Booking
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Floating Menu -->
+    <div id="floating-menu" class="fixed bottom-8 right-8 group z-[1001]">
+        <button id="main-btn" class="bg-primary-green text-white rounded-full p-4 shadow-lg transition-all duration-500 hover:rotate-180 hover:scale-110 hover:shadow-2xl hover:bg-primary-green-dark cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+        </button>
+        <button id="chat-btn" class="child-btn absolute bottom-full right-0 mb-4 bg-blue-500 text-white rounded-full p-4 shadow-lg transition-all duration-500 ease-out transform origin-bottom cursor-pointer hover:rotate-360 hover:scale-110 hover:shadow-2xl">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+        </button>
+        <button id="book-btn" class="child-btn absolute right-full bottom-0 mr-4 bg-green-600 text-white rounded-full p-4 shadow-lg transition-all duration-500 ease-out transform origin-right cursor-pointer hover:rotate-360 hover:scale-110 hover:shadow-2xl">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Chatbot Slide-In Panel (Modernized) -->
+    <div id="chatbot-panel" class="fixed top-0 bottom-0 w-80 md:w-96 bg-white shadow-2xl z-[1000] flex flex-col rounded-l-2xl overflow-hidden border-l-4 border-primary-green">
+        <div class="bg-primary-green text-white p-6 flex items-center justify-between shadow-md">
+            <div class="flex items-center space-x-3">
+                <div class="bg-white bg-opacity-20 p-2 rounded-full">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </div>
+                <span class="font-semibold text-lg">AI Assistant</span>
+            </div>
+            <button class="close-chatbot p-2 rounded-full bg-white bg-opacity-20 hover:bg-opacity-30 transition-all duration-300 hover:rotate-180">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <div id="chat-history" class="p-6 flex-grow overflow-y-auto space-y-6 bg-gradient-to-b from-gray-50 to-white">
+            <!-- Chat messages will be appended here -->
+        </div>
+        <form id="chatbot-form" class="p-4 border-t border-gray-200 flex space-x-3 bg-white shadow-inner">
+            <input type="text" id="chat-input" placeholder="Type your message..." class="flex-grow rounded-full border border-gray-300 p-4 text-sm focus:outline-none focus:border-primary-green focus-ring-primary-green transition-all duration-300 hover:border-primary-green hover:shadow-md">
+            <button type="submit" class="bg-primary-green text-white p-4 rounded-full hover:opacity-90 transition-all duration-300 hover:scale-110 hover:shadow-2xl active:scale-90 active:rotate-12">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.428A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/>
+                </svg>
+            </button>
+        </form>
+    </div>
+
+    <!-- Footer Section -->
+    <footer class="bg-white border-t border-gray-100 py-6">
+        <p class="text-sm text-gray-500 text-center">&copy; Ministry of Finance, Ghana &mdash; Meeting Room Booking System</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- DATA ---
+            let roomsData = [];
+
+            // --- UI ELEMENTS & REFERENCES ---
+            const roomsGrid = document.getElementById('rooms-grid');
+            const bookingModal = document.getElementById('booking-modal');
+            const bookingForm = document.getElementById('booking-request-form');
+            const meetingRoomSelect = document.getElementById('meeting-room');
+            const checkRoomsBtn = document.getElementById('check-rooms-btn');
+            const assistBookBtn = document.getElementById('assist-book-btn');
+            const closeModalBtns = document.querySelectorAll('.close-modal');
+            const mainBtn = document.getElementById('main-btn');
+            const chatBtn = document.getElementById('chat-btn');
+            const bookBtn = document.getElementById('book-btn');
+            const chatbotPanel = document.getElementById('chatbot-panel');
+            const closeChatbotBtn = document.querySelector('.close-chatbot');
+            const chatHistory = document.getElementById('chat-history');
+            const chatForm = document.getElementById('chatbot-form');
+            const chatInput = document.getElementById('chat-input');
+            
+            // --- UI RENDERING FUNCTIONS ---
+            
+            // Renders the meeting room cards based on the roomsData array
+            const renderRooms = () => {
+                roomsGrid.innerHTML = ''; // Clear existing content
+                roomsData.forEach(room => {
+                    let statusColor, statusText, statusClass;
+                    
+                    if (room.isCurrentlyInUse) {
+                        statusColor = 'bg-red-500';
+                        statusText = 'In Use';
+                        statusClass = 'text-red-600 font-semibold';
+                    } else if (room.status === 'Booked') {
+                        statusColor = 'bg-yellow-500';
+                        statusText = 'Booked';
+                        statusClass = 'text-yellow-600 font-semibold';
+                    } else {
+                        statusColor = 'bg-green-500';
+                        statusText = 'Available';
+                        statusClass = 'text-green-600 font-semibold';
+                    }
+
+                    const card = document.createElement('div');
+                    card.classList.add('room-card', 'bg-white', 'p-8', 'rounded-2xl', 'shadow-xl', 'flex', 'flex-col', 'items-center', 'text-center', 'transition-all', 'duration-300', 'hover-extravagant');
+                    
+                    let activeMeetingInfo = '';
+                    if (room.isCurrentlyInUse && room.activeMeeting) {
+                        activeMeetingInfo = `
+                            <div class="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg animate-pulse">
+                                <p class="text-sm text-red-700 font-medium">Currently in use:</p>
+                                <p class="text-xs text-red-600">${room.activeMeeting.title}</p>
+                                <p class="text-xs text-red-600">by ${room.activeMeeting.bookedBy}</p>
+                                <p class="text-xs text-red-600">${room.activeMeeting.startTime} - ${room.activeMeeting.endTime}</p>
+                            </div>
+                        `;
+                    }
+                    
+                    card.innerHTML = `
+                        <h3 class="text-2xl font-bold text-gray-800 mb-2 animate-fadeIn">${room.name}</h3>
+                        <p class="text-sm text-gray-600 mb-4 animate-fadeIn delay-100">Capacity: ${room.capacity}</p>
+                        <div class="flex items-center space-x-2 mb-6 animate-fadeIn delay-200">
+                            <div class="w-3 h-3 rounded-full ${statusColor} animate-pulse"></div>
+                            <span class="text-sm font-medium ${statusClass}">${statusText}</span>
+                        </div>
+                        ${activeMeetingInfo}
+                        <button class="book-now-btn w-full bg-primary-green text-white font-semibold py-4 px-6 rounded-full shadow-lg transition-all duration-300 hover-extravagant active:scale-90 active:rotate-6 ${room.isCurrentlyInUse || room.status === 'Booked' ? 'opacity-50 cursor-not-allowed' : ''}" data-room-id="${room.id}" ${room.isCurrentlyInUse || room.status === 'Booked' ? 'disabled' : ''}>
+                            ${room.isCurrentlyInUse ? 'In Use' : room.status === 'Booked' ? 'Booked' : 'Book Now'}
+                        </button>
+                    `;
+                    roomsGrid.appendChild(card);
+                });
+
+                // Attach 'Book Now' event listeners to the new buttons
+                document.querySelectorAll('.book-now-btn').forEach(button => {
+                    button.addEventListener('click', (event) => {
+                        const roomId = event.target.getAttribute('data-room-id');
+                        const selectedRoom = roomsData.find(room => room.id === roomId);
+                        if (selectedRoom && !selectedRoom.isCurrentlyInUse && selectedRoom.status !== 'Booked') {
+                            // Prefill the form and open modal
+                            meetingRoomSelect.value = selectedRoom.id;
+                            bookingModal.classList.add('active');
+                            bookingModal.classList.remove('hidden');
+                        } else if (selectedRoom && selectedRoom.isCurrentlyInUse) {
+                            Swal.fire({
+                                title: 'Room Currently In Use',
+                                text: `This room is currently being used for: "${selectedRoom.activeMeeting.title}" until ${selectedRoom.activeMeeting.endTime}`,
+                                icon: 'info',
+                                confirmButtonText: 'OK',
+                                customClass: {
+                                    popup: 'rounded-2xl shadow-xl',
+                                    confirmButton: 'bg-primary-green text-white font-bold rounded-full px-6 py-2'
+                                },
+                                buttonsStyling: false
+                            });
+                        } else if (selectedRoom && selectedRoom.status === 'Booked') {
+                            Swal.fire({
+                                title: 'Room Already Booked',
+                                text: 'This room has been booked for today. Please select another room or try a different date.',
+                                icon: 'warning',
+                                confirmButtonText: 'OK',
+                                customClass: {
+                                    popup: 'rounded-2xl shadow-xl',
+                                    confirmButton: 'bg-primary-green text-white font-bold rounded-full px-6 py-2'
+                                },
+                                buttonsStyling: false
+                            });
+                        }
+                    });
+                });
+            };
+
+            // Populates the meeting room dropdown in the form
+            const populateFormDropdown = () => {
+                meetingRoomSelect.innerHTML = ''; // Clear previous options
+                const defaultOption = document.createElement('option');
+                defaultOption.value = "";
+                defaultOption.textContent = "Select a meeting room";
+                defaultOption.disabled = true;
+                defaultOption.selected = true;
+                meetingRoomSelect.appendChild(defaultOption);
+
+                roomsData.forEach(room => {
+                    const option = document.createElement('option');
+                    option.value = room.id; // use RoomID for backend
+                    option.textContent = room.name;
+                    meetingRoomSelect.appendChild(option);
+                });
+            };
+            
+            // --- CHATBOT FUNCTIONS ---
+
+            // Appends a new message to the chat history
+            const appendMessage = (sender, text) => {
+                const messageDiv = document.createElement('div');
+                const bubbleClass = sender === 'bot' ? 
+                    'bg-gray-100 text-dark-grey rounded-2xl rounded-bl-none shadow-md chat-message animate-popIn' : 
+                    'bg-primary-green text-white rounded-2xl rounded-br-none shadow-md chat-message animate-popIn';
+
+                messageDiv.classList.add('flex', sender === 'bot' ? 'justify-start' : 'justify-end');
+                messageDiv.innerHTML = `
+                    <div class="max-w-[85%] p-4 ${bubbleClass}">
+                        ${text}
+                    </div>
+                `;
+                chatHistory.appendChild(messageDiv);
+                // Auto-scroll with animation
+                chatHistory.scrollTo({ top: chatHistory.scrollHeight, behavior: 'smooth' });
+            };
+
+            // Handles the bot's response logic
+            const getBotResponse = (userMessage) => {
+                const lowerMsg = userMessage.toLowerCase();
+                if (lowerMsg.includes('available rooms')) {
+                    const availableRooms = roomsData.filter(room => room.isAvailable);
+                    const roomNames = availableRooms.map(room => `• ${room.name} (Capacity: ${room.capacity})`).join('<br>');
+                    return `Certainly. Here are the currently available rooms:<br><br>${roomNames || 'No rooms are currently available.'}`;
+                } else if (lowerMsg.includes('book a meeting') || lowerMsg.includes('booking')) {
+                    return 'To book a meeting, please use the booking popup. I can help guide you through the process.';
+                } else if (lowerMsg.includes('hello') || lowerMsg.includes('hi')) {
+                    return 'Hello! I\'m the Meeting Room Assistant. How can I help you today?';
+                } else {
+                    return 'I\'m sorry, I can only help with booking meeting rooms or checking their availability.';
+                }
+            };
+
+            // --- EVENT LISTENERS ---
+            
+            // Welcome Section buttons for smooth scrolling
+            checkRoomsBtn.addEventListener('click', () => {
+                document.getElementById('rooms').scrollIntoView({ behavior: 'smooth' });
+            });
+            assistBookBtn.addEventListener('click', () => {
+                bookingModal.classList.add('active');
+                bookingModal.classList.remove('hidden');
+                chatbotPanel.classList.add('active');
+            });
+
+            // Modal close
+            closeModalBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    bookingModal.classList.remove('active');
+                    setTimeout(() => bookingModal.classList.add('hidden'), 500); // Delay hide after animation
+                });
+            });
+
+            // Floating menu clicks
+            chatBtn.addEventListener('click', () => {
+                chatbotPanel.classList.add('active');
+            });
+            bookBtn.addEventListener('click', () => {
+                bookingModal.classList.add('active');
+                bookingModal.classList.remove('hidden');
+            });
+
+            // Form Submission Handler (AJAX -> book.php)
+            bookingForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+
+                // Simple form validation
+                let isValid = true;
+                bookingForm.querySelectorAll('input, select, textarea').forEach(input => {
+                    if (!input.value) {
+                        input.classList.add('border-red-500', 'animate-shake');
+                        isValid = false;
+                        setTimeout(() => input.classList.remove('animate-shake'), 500);
+                    } else {
+                        input.classList.remove('border-red-500');
+                    }
+                });
+
+                if (!isValid) {
+                    Swal.fire({
+                        title: 'Oops!',
+                        text: 'Please fill in all the required fields.',
+                        icon: 'error',
+                        confirmButtonText: 'Got it',
+                        customClass: {
+                            popup: 'rounded-2xl shadow-xl animate-shake',
+                            confirmButton: 'bg-primary-green text-white font-bold rounded-full px-6 py-2 transition-transform duration-300 hover:scale-105 hover:rotate-3'
+                        },
+                        buttonsStyling: false
+                    });
+                    return;
+                }
+
+                const formData = new FormData(bookingForm);
+
+                fetch('book.php', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        Swal.fire({
+                            title: 'Booking Confirmed!',
+                            text: data.message || 'Your request has been successfully submitted.',
+                            icon: 'success',
+                            confirmButtonText: 'OK',
+                            customClass: {
+                                popup: 'rounded-2xl shadow-xl animate-bounceIn',
+                                confirmButton: 'bg-primary-green text-white font-bold rounded-full px-6 py-2 transition-transform duration-300 hover:scale-105 hover:rotate-3'
+                            },
+                            buttonsStyling: false
+                        }).then(() => {
+                            bookingForm.reset();
+                            populateFormDropdown();
+                            bookingModal.classList.remove('active');
+                            setTimeout(() => bookingModal.classList.add('hidden'), 500);
+                        });
+                    } else {
+                        Swal.fire({
+                            title: 'Error',
+                            text: data.message || 'There was a problem submitting your booking.',
+                            icon: 'error',
+                            confirmButtonText: 'Close',
+                            customClass: {
+                                popup: 'rounded-2xl shadow-xl',
+                                confirmButton: 'bg-primary-green text-white font-bold rounded-full px-6 py-2'
+                            },
+                            buttonsStyling: false
+                        });
+                    }
+                })
+                .catch(() => {
+                    Swal.fire({
+                        title: 'Network Error',
+                        text: 'Unable to submit your booking. Please try again later.',
+                        icon: 'error',
+                        confirmButtonText: 'Close',
+                        customClass: {
+                            popup: 'rounded-2xl shadow-xl',
+                            confirmButton: 'bg-primary-green text-white font-bold rounded-full px-6 py-2'
+                        },
+                        buttonsStyling: false
+                    });
+                });
+            });
+
+            // Chatbot toggles
+            closeChatbotBtn.addEventListener('click', () => {
+                chatbotPanel.classList.remove('active');
+            });
+
+            // Chatbot form submission
+            chatForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+                const userMessage = chatInput.value.trim();
+                if (!userMessage) return;
+
+                appendMessage('user', userMessage);
+                chatInput.value = ''; // Clear input
+
+                // Simulate typing indicator
+                const typingDiv = document.createElement('div');
+                typingDiv.classList.add('flex', 'justify-start');
+                typingDiv.innerHTML = `<div class="bg-gray-100 p-3 rounded-2xl text-sm text-gray-500 animate-pulse">Typing...</div>`;
+                chatHistory.appendChild(typingDiv);
+                chatHistory.scrollTo({ top: chatHistory.scrollHeight, behavior: 'smooth' });
+
+                // Simulate delay
+                setTimeout(() => {
+                    chatHistory.removeChild(typingDiv);
+                    appendMessage('bot', getBotResponse(userMessage));
+                }, 1200);
+            });
+
+            // --- INITIALIZATION ---
+            // Fetch rooms from backend then render UI
+            const loadRooms = () => {
+                fetch('fetch.php')
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success && Array.isArray(data.rooms)) {
+                            roomsData = data.rooms;
+                            renderRooms();
+                            populateFormDropdown();
+                        } else {
+                            throw new Error(data.message || 'Failed to load rooms');
+                        }
+                    })
+                    .catch(err => {
+                        console.error('Failed to fetch rooms:', err);
+                        // Fallback: show empty state
+                        roomsGrid.innerHTML = '<div class="col-span-full text-center text-gray-500">Unable to load rooms.</div>';
+                    });
+            };
+            
+            // Initial load
+            loadRooms();
+            
+            // Refresh rooms every 30 seconds to show real-time status
+            setInterval(loadRooms, 30000);
+            
+            // Initial welcome message from the bot
+            appendMessage('bot', 'Hi! I\'m the Meeting Room Assistant. I can help with room availability and booking steps.');
+        });
+    </script>
+</body>
+</html>
